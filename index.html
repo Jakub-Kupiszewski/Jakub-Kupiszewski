@@ -46,6 +46,58 @@
     <link rel="stylesheet" href="css/flaticon.css">
     <link rel="stylesheet" href="css/icomoon.css">
     <link rel="stylesheet" href="css/style.css">
+
+    <style>
+      /* White background behind each line of text in the portfolio sections */
+      .portfolio-entry .one-half.half-text .top h2 {
+        display: block;
+        margin-top: 0.75rem;
+      }
+      .portfolio-entry .one-half.half-text .subheading,
+      .portfolio-entry .one-half.half-text h2 a,
+      .portfolio-entry .one-half.half-text .absolute p {
+        display: inline;
+        background-color: #ffffff;
+        padding: 0.15em 0.4em;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+      }
+      .portfolio-entry .one-half.half-text h2 a {
+        padding: 0 0.15em 10px;
+      }
+      .portfolio-entry .one-half.half-text .absolute p {
+        line-height: 2;
+      }
+
+      /* Michael Kors slideshow: the original image shows first,
+         then each new image fades in on top, 5 seconds each */
+      .mk-slideshow {
+        position: relative;
+        overflow: hidden;
+      }
+      .mk-slideshow .mk-slide {
+        position: absolute;
+        top: 0; right: 0; bottom: 0; left: 0;
+        background-size: cover;
+        background-position: center center;
+        background-repeat: no-repeat;
+        opacity: 0;
+        animation: mkFade 20s infinite;
+      }
+      .mk-slideshow .mk-slide:nth-child(1) { animation-delay: 5s; }
+      .mk-slideshow .mk-slide:nth-child(2) { animation-delay: 10s; }
+      .mk-slideshow .mk-slide:nth-child(3) { animation-delay: 15s; }
+      @keyframes mkFade {
+        0%   { opacity: 0; }
+        5%   { opacity: 1; }
+        25%  { opacity: 1; }
+        30%  { opacity: 0; }
+        100% { opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mk-slideshow .mk-slide { animation: none; }
+      }
+    </style>
   </head>
   <body>
 	  <nav class="navbar navbar-expand-lg navbar-dark ftco_navbar bg-dark ftco-navbar-light" id="ftco-navbar">
@@ -98,7 +150,11 @@ Quality is the foundation—no matter the project, execution, or format. Today's
 
     	<div class="container-fluid px-0 portfolio-entry">
     		<div class="row no-gutters d-md-flex justify-content-end text-wrapper">
-					<div class="one-half img js-fullheight" style="background-image: url('images/SP22_MMK_AD_10_sRGB_150.jpg');"></div>
+					<div class="one-half img js-fullheight mk-slideshow" style="background-image: url('images/SP22_MMK_AD_10_sRGB_150.jpg');">
+						<div class="mk-slide" style="background-image: url('images/FA25_MMK_AD_VERT_3.jpg');"></div>
+						<div class="mk-slide" style="background-image: url('images/SP23_MMK_AD_VERT_5.jpg');"></div>
+						<div class="mk-slide" style="background-image: url('images/FA20_MMK_AD_VERT_1.jpg');"></div>
+					</div>
 					<div class="one-half half-text d-flex justify-content-end align-items-center ftco-animate">
 						<div class="text align-items-center d-flex">
               <div class="desc pt-5 pl-5 pr-5 pt-lg-0 pl-lg-5 pl-xl-0 pr-xl-0">
@@ -108,7 +164,7 @@ Quality is the foundation—no matter the project, execution, or format. Today's
 				  							<h2 class="mb-4"><a>Michael Kors</a></h2>
 			  							</div>
 			  							<div class="absolute">
-				  							<p>Led the development of a department-wide workflow that scaled production to thousands of assets per season.</p>
+				  							<p>Over a decade of experience in creative production, managing a team throughout. Led the development of a department-wide workflow that scaled output to thousands of assets per season. Worked closely with the design, post-production, editorial, and marketing teams to build a system that fit each group's needs and kept work moving smoothly from concept to delivery.</p>
   							</div>
 							</div>
             </div>
@@ -120,16 +176,16 @@ Quality is the foundation—no matter the project, execution, or format. Today's
 
  	<div class="container-fluid px-0 portfolio-entry">
     		<div class="row no-gutters d-md-flex justify-content-start text-wrapper">
-					<div class="one-half img js-fullheight" style="background-image: url('images/Hulubaners_2.gif');"></div>
+					<div class="one-half img js-fullheight" style="background-image: url('images/StudioCreate2.gif'); background-size: contain; background-repeat: no-repeat; background-position: center;"></div>
 					<div class="one-half half-text d-flex justify-content-end align-items-center ftco-animate">
 						<div class="text-2 align-items-start d-flex">
-              <div class="desc pt-5 pr-4 pl-4 pt-lg-0 pr-lg-5 pr-xl-0 pl-xl-0">
+              <div class="desc text-lg-right pt-5 pr-4 pl-4 pt-lg-0 pr-lg-5 pr-xl-0 pl-xl-0">
 								<div class="top">
-  								<span class="subheading">Design Director, Production</span>
-	  							<h2 class="mb-4"><a>Hulu</a></h2>
+  								<span class="subheading">UX/UI</span>
+	  							<h2 class="mb-4"><a>Studio Create</a></h2>
   							</div>
   							<div class="absolute">
-	  							<p>Banners, socials, in-app graphics—you name it.<br><br>Built a well-oiled system that could crank out creative at speed. <br>They say the first million is the toughest.</p>
+	  							<p>Figma plugin built for production design workflows in marketing and advertising. It automates the repetitive, time-consuming tasks involved in generating and managing large sets of ad layouts across multiple formats and brand channels. Designed the UI, developed and coded the UX, and rolled it out into our everyday workflow. It's a real tool solving a real production problem, from interface design through to adoption.</p>
 	  							
   							</div>
 							</div>
@@ -161,12 +217,36 @@ Quality is the foundation—no matter the project, execution, or format. Today's
     	</div>
 
 
+ 	<div class="container-fluid px-0 portfolio-entry">
+    		<div class="row no-gutters d-md-flex justify-content-start text-wrapper">
+					<div class="one-half img js-fullheight" style="background-image: url('images/Hulubaners_2.gif');"></div>
+					<div class="one-half half-text d-flex justify-content-end align-items-center ftco-animate">
+						<div class="text-2 align-items-start d-flex">
+              <div class="desc text-lg-right pt-5 pr-4 pl-4 pt-lg-0 pr-lg-5 pr-xl-0 pl-xl-0">
+								<div class="top">
+  								<span class="subheading">Design Director, Production</span>
+	  							<h2 class="mb-4"><a>Hulu</a></h2>
+  							</div>
+  							<div class="absolute">
+	  							<p>Banners, socials, in-app graphics, you name it.<br><br>Led production design across every channel, building a well-oiled system that could crank out high volumes of creative at speed without sacrificing quality. Managed a team spread across multiple coasts, countries and continents, keeping work moving around the clock and every asset consistent with the brand.<br><br>They say the first million is the toughest.</p>
+	  							
+  							</div>
+							</div>
+            </div>
+					</div>
+    		</div>
+    	</div>
+
+
+
+
+
    	<div class="container-fluid px-0 portfolio-entry">
     		<div class="row no-gutters d-md-flex justify-content-start text-wrapper">
 					<div class="one-half img js-fullheight" style="background-image: url('images/cleocollage.png');"></div>
 					<div class="one-half half-text d-flex justify-content-end align-items-center ftco-animate">
 						<div class="text-2 align-items-start d-flex">
-              <div class="desc pt-5 pr-4 pl-4 pt-lg-0 pr-lg-5 pr-xl-0 pl-xl-0">
+              <div class="desc text-lg-right pt-5 pr-4 pl-4 pt-lg-0 pr-lg-5 pr-xl-0 pl-xl-0">
 								<div class="top">
   								<span class="subheading">AI image generation</span>
 	  							<h2 class="mb-4"><a>Cleo</a></h2>
@@ -211,7 +291,7 @@ Quality is the foundation—no matter the project, execution, or format. Today's
 					<div class="one-half img js-fullheight" style="background-image: url('images/BOAxV.png');"></div>
 					<div class="one-half half-text d-flex justify-content-end align-items-center ftco-animate">
 						<div class="text-2 align-items-start d-flex">
-              <div class="desc pt-5 pr-4 pl-4 pt-lg-0 pr-lg-5 pr-xl-0 pl-xl-0">
+              <div class="desc text-lg-right pt-5 pr-4 pl-4 pt-lg-0 pr-lg-5 pr-xl-0 pl-xl-0">
 								<div class="top">
   								<span class="subheading">Production Design</span>
 	  							<h2 class="mb-4"><a>Bank Of America x Visa</a></h2>
@@ -259,7 +339,7 @@ Quality is the foundation—no matter the project, execution, or format. Today's
 					<div class="one-half img js-fullheight" style="background-image: url('images/tommy1.gif');"></div>
 					<div class="one-half half-text d-flex justify-content-end align-items-center ftco-animate">
 						<div class="text-2 align-items-start d-flex">
-              <div class="desc pt-5 pr-4 pl-4 pt-lg-0 pr-lg-5 pr-xl-0 pl-xl-0">
+              <div class="desc text-lg-right pt-5 pr-4 pl-4 pt-lg-0 pr-lg-5 pr-xl-0 pl-xl-0">
 								<div class="top">
   								<span class="subheading">Graphic Design, Print Production, InHouse Retouching</span>
 	  							<h2 class="mb-4"><a>Tommy Hilfiger</a></h2>
@@ -305,7 +385,7 @@ Quality is the foundation—no matter the project, execution, or format. Today's
 					<div class="one-half img js-fullheight" style="background-image: url('images/Vroom.png');"></div>
 					<div class="one-half half-text d-flex justify-content-end align-items-center ftco-animate">
 						<div class="text-2 align-items-start d-flex">
-              <div class="desc pt-5 pr-4 pl-4 pt-lg-0 pr-lg-5 pr-xl-0 pl-xl-0">
+              <div class="desc text-lg-right pt-5 pr-4 pl-4 pt-lg-0 pr-lg-5 pr-xl-0 pl-xl-0">
 								<div class="top">
   								<span class="subheading">Production Artist</span>
 	  							<h2 class="mb-4"><a>Mt Sainai x Vroom</a></h2>
@@ -357,7 +437,7 @@ Quality is the foundation—no matter the project, execution, or format. Today's
 					<div class="one-half img js-fullheight" style="background-image: url('images/ARGO1x1port.gif');"></div>
 					<div class="one-half half-text d-flex justify-content-end align-items-center ftco-animate">
 						<div class="text-2 align-items-start d-flex">
-              <div class="desc pt-5 pr-4 pl-4 pt-lg-0 pr-lg-5 pr-xl-0 pl-xl-0">
+              <div class="desc text-lg-right pt-5 pr-4 pl-4 pt-lg-0 pr-lg-5 pr-xl-0 pl-xl-0">
 								<div class="top">
   								<span class="subheading">Art Direction, Motion, Production</span>
 	  							<h2 class="mb-4"><a>Argo</a></h2>
