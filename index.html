@@ -69,33 +69,195 @@
         line-height: 2;
       }
 
-      /* Michael Kors slideshow: the original image shows first,
-         then each new image fades in on top, 5 seconds each */
+      /* Michael Kors slideshow: three images that take turns, 5 seconds each
+         (on screens 992px and wider, scrolling drives them instead) */
       .mk-slideshow {
         position: relative;
         overflow: hidden;
       }
-      .mk-slideshow .mk-slide {
+      .mk-slideshow .mk-layer {
         position: absolute;
         top: 0; right: 0; bottom: 0; left: 0;
         background-size: cover;
         background-position: center center;
         background-repeat: no-repeat;
         opacity: 0;
-        animation: mkFade 20s infinite;
+        animation: mkFade 15s infinite;
       }
-      .mk-slideshow .mk-slide:nth-child(1) { animation-delay: 5s; }
-      .mk-slideshow .mk-slide:nth-child(2) { animation-delay: 10s; }
-      .mk-slideshow .mk-slide:nth-child(3) { animation-delay: 15s; }
+      .mk-slideshow .mk-layer:nth-child(1) { animation-delay: 0s; }
+      .mk-slideshow .mk-layer:nth-child(2) { animation-delay: 5s; }
+      .mk-slideshow .mk-layer:nth-child(3) { animation-delay: 10s; }
       @keyframes mkFade {
-        0%   { opacity: 0; }
-        5%   { opacity: 1; }
-        25%  { opacity: 1; }
-        30%  { opacity: 0; }
-        100% { opacity: 0; }
+        0%     { opacity: 0; }
+        6.67%  { opacity: 1; }
+        33.33% { opacity: 1; }
+        40%    { opacity: 0; }
+        100%   { opacity: 0; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .mk-slideshow .mk-slide { animation: none; }
+        .mk-slideshow .mk-layer { animation: none; }
+        .mk-slideshow .mk-layer:first-child { opacity: 1; }
+      }
+
+      /* ===== Scroll motion (driven by the script at the bottom of the page) ===== */
+
+      /* Things slide in from off the page edges, so hide sideways overflow */
+      html.motion-on body { overflow-x: hidden; }
+
+      /* Top heading: "Design" and then "Direction &" drift right, "Production"
+         drifts left. Each word starts at #3A3A3A and blends to its own color. */
+      .heading-section h2 .dd-move {
+        display: inline-block;
+        font-family: inherit;
+        font-weight: inherit;
+        text-align: inherit;
+        color: #3A3A3A;
+        will-change: transform;
+      }
+
+      /* Michael Kors: on screens 992px and wider the section holds in place
+         while each following image slides in from the right */
+      html.mk-pin .mk-scroll { margin-bottom: 7em; }
+      html.mk-pin .mk-sticky {
+        position: -webkit-sticky;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+      }
+      html.mk-pin .mk-scroll .portfolio-entry { margin-bottom: 0; }
+      html.mk-pin .mk-slideshow .mk-layer {
+        animation: none;
+        opacity: 1;
+      }
+      html.mk-pin .mk-slideshow .mk-slide {
+        transform: translate3d(100%, 0, 0);
+      }
+      html.motion-on .mk-scroll .mk-slideshow,
+      html.motion-on .mk-scroll .mk-slide,
+      html.motion-on .mk-scroll .half-text .desc { will-change: transform; }
+
+      /* Michael Kors: show each image at its full height inside the frame
+         (scaled down as needed), on a transparent background */
+      .portfolio-entry .mk-slideshow {
+        background: none;
+      }
+      .portfolio-entry .mk-slideshow .mk-layer {
+        background-size: contain;
+        background-position: center center;
+        background-repeat: no-repeat;
+        background-color: transparent;
+      }
+
+      /* Adidas: five billboards in a full-width column, one under the other.
+         Each one slides in from the right as it scrolls into view. */
+      .portfolio-entry .ad-frame {
+        overflow: hidden;
+        background: none;
+        width: 100% !important;
+        height: auto !important;
+      }
+      .ad-frame .ad-img {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-width: none;
+      }
+      .ad-frame .ad-img + .ad-img { margin-top: 1rem; }
+      html.motion-on .ad-frame .ad-img {
+        transform: translate3d(100%, 0, 0);
+        will-change: transform;
+      }
+      /* The Adidas heading and text sit on top of the first billboard */
+      @media (min-width: 992px) {
+        .ad-scroll .portfolio-entry .one-half.half-text .text {
+          top: 15vw; /* half the first billboard's height */
+        }
+      }
+
+      /* Caldrea: two looping clips laid out like the old GIF, a large one at
+         the top left and a smaller one overlapping it at the bottom right.
+         Each slides in from the right on its own. */
+      .portfolio-entry .cal-frame {
+        background: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .cal-stage {
+        position: relative;
+        width: 100%;
+        width: min(100%, 95.8vh);
+        aspect-ratio: 958 / 1000;
+      }
+      .cal-clip {
+        position: absolute;
+        display: block;
+        aspect-ratio: 1 / 1;
+        height: auto;
+        object-fit: cover;
+        background: transparent;
+      }
+      html.motion-on .cal-clip { will-change: transform; }
+      .cal-clip-1 { left: 4.7%; top: 4.3%; width: 70.8%; z-index: 1; }
+      .cal-clip-2 { left: 48.2%; top: 51.1%; width: 47.6%; z-index: 2; }
+
+      /* Tommy Hilfiger: magazine spreads in two spots, one above the other,
+         laid out like the old GIF. They slide in one at a time, alternating
+         top and bottom, each covering the one before it in that spot. On
+         screens 992px and wider the section holds in place while they do. */
+      .portfolio-entry .th-frame {
+        position: relative;
+        overflow: hidden;
+        background: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .th-stage {
+        position: relative;
+        flex: none;
+        height: 100%;
+        aspect-ratio: 1636 / 1342;
+      }
+      .th-img {
+        position: absolute;
+        left: 19.5%;
+        width: 61%;
+        height: auto;
+        display: block;
+        max-width: none;
+      }
+      .th-top { top: 0; }
+      .th-bottom { bottom: 0; }
+      html.motion-on .th-img {
+        transform: translate3d(-200vw, 0, 0);
+        will-change: transform;
+      }
+      @media (max-width: 991.98px) {
+        .portfolio-entry .th-frame { height: auto !important; }
+        .th-stage { width: 100%; height: auto; }
+      }
+      html.th-pin .th-scroll { margin-bottom: 7em; }
+      html.th-pin .th-sticky {
+        position: -webkit-sticky;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+      }
+      html.th-pin .th-scroll .portfolio-entry { margin-bottom: 0; }
+
+      /* Project descriptions always show (they used to appear only on hover) */
+      .portfolio-entry .one-half.half-text .text .desc .top,
+      .portfolio-entry .one-half.half-text .text-2 .desc .top {
+        -webkit-transform: none;
+        transform: none;
+      }
+      .portfolio-entry .one-half.half-text .text .desc .absolute,
+      .portfolio-entry .one-half.half-text .text-2 .desc .absolute {
+        opacity: 1;
+        -webkit-transform: none;
+        transform: none;
       }
     </style>
   </head>
@@ -122,7 +284,7 @@
     	<div class="container-fluid">
     		<div class="row justify-content-center pb-3">
           <div class="col-md-12 mb-5 heading-section text-center ftco-animate">
-            <h2 class="mb-5">Design Direction &amp; <span>Production</span></h2>
+            <h2 class="mb-5"><span class="dd-move" data-dir="1" data-lag="0" data-color="#DA4167">Design</span><br><span class="dd-move" data-dir="1" data-lag="1" data-color="#007991">Direction &amp;</span> <span><span class="dd-move" data-dir="-1" data-lag="0" data-color="#84DCC6">Production</span></span></h2>
           </div>
         </div>
     	</div>
@@ -148,12 +310,14 @@ Quality is the foundation—no matter the project, execution, or format. Today's
 
 
 
+    <div class="mk-scroll">
+    <div class="mk-sticky">
     	<div class="container-fluid px-0 portfolio-entry">
     		<div class="row no-gutters d-md-flex justify-content-end text-wrapper">
-					<div class="one-half img js-fullheight mk-slideshow" style="background-image: url('images/SP22_MMK_AD_10_sRGB_150.jpg');">
-						<div class="mk-slide" style="background-image: url('images/FA25_MMK_AD_VERT_3.jpg');"></div>
-						<div class="mk-slide" style="background-image: url('images/SP23_MMK_AD_VERT_5.jpg');"></div>
-						<div class="mk-slide" style="background-image: url('images/FA20_MMK_AD_VERT_1.jpg');"></div>
+					<div class="one-half img js-fullheight mk-slideshow">
+						<div class="mk-layer mk-base" style="background-image: url('images/SP22_MMK_AD_10_sRGB_150.jpg');"></div>
+						<div class="mk-layer mk-slide" style="background-image: url('images/SP23_MMK_AD_VERT_5.jpg');"></div>
+						<div class="mk-layer mk-slide" style="background-image: url('images/FA20_MMK_AD_VERT_1.jpg');"></div>
 					</div>
 					<div class="one-half half-text d-flex justify-content-end align-items-center ftco-animate">
 						<div class="text align-items-center d-flex">
@@ -171,6 +335,8 @@ Quality is the foundation—no matter the project, execution, or format. Today's
 					</div>
     		</div>
     	</div>
+    </div><!-- END mk-sticky -->
+    </div><!-- END mk-scroll -->
 
 
 
@@ -198,7 +364,12 @@ Quality is the foundation—no matter the project, execution, or format. Today's
 
  	<div class="container-fluid px-0 portfolio-entry">
     		<div class="row no-gutters d-xl-flex justify-content-end text-wrapper">
-					<div class="one-half img js-fullheight" style="background-image: url('images/CaldreaPortfolio1.gif'); "></div>
+					<div class="one-half img js-fullheight cal-frame">
+						<div class="cal-stage">
+							<video class="cal-clip cal-clip-1" src="images/Caldrea_Newsletter_December_R2_4_social.mp4" poster="images/Caldrea_Newsletter_December_poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Caldrea newsletter, Issue No. 04"></video>
+							<video class="cal-clip cal-clip-2" src="images/Caldrea_Newsletter_January_Social.mp4" poster="images/Caldrea_Newsletter_January_poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Caldrea newsletter, Issue No. 05"></video>
+						</div>
+					</div>
 					<div class="one-half half-text d-flex justify-content-end align-items-center ftco-animate">
 						<div class="text align-items-center d-flex">
               <div class="desc pt-5 pl-4 pr-4 pt-lg-0 pl-lg-5 pl-xl-0 pr-xl-0">
@@ -309,9 +480,17 @@ Quality is the foundation—no matter the project, execution, or format. Today's
 
 
 
+    <div class="ad-scroll">
+    <div class="ad-sticky">
    	<div class="container-fluid px-0 portfolio-entry">
     		<div class="row no-gutters d-md-flex justify-content-end text-wrapper">
-					<div class="one-half img js-fullheight" style="background-image: url('images/adidas.png');"></div>
+					<div class="one-half img js-fullheight ad-frame">
+						<img class="ad-img" src="images/Adidas_HoC_OOH_Big_Outdoor_Santa_Monica_1.jpg" alt="Adidas Home of Classics billboard, Superstar">
+						<img class="ad-img" src="images/Adidas_HoC_OOH_Big_Outdoor_Santa_Monica_2.jpg" alt="Adidas Home of Classics billboard, Stan Smith">
+						<img class="ad-img" src="images/Adidas_HoC_OOH_Big_Outdoor_Santa_Monica_3.jpg" alt="Adidas Home of Classics billboard, Continental 80">
+						<img class="ad-img" src="images/Adidas_HoC_OOH_Big_Outdoor_Santa_Monica_4.jpg" alt="Adidas Home of Classics billboard, Superstar">
+						<img class="ad-img" src="images/Adidas_HoC_OOH_Big_Outdoor_Santa_Monica_5.jpg" alt="Adidas Home of Classics billboard, Stan Smith">
+					</div>
 					<div class="one-half half-text d-flex justify-content-end align-items-center ftco-animate">
 						<div class="text align-items-center d-flex">
               <div class="desc pt-5 pl-5 pr-5 pt-lg-0 pl-lg-5 pl-xl-0 pr-xl-0">
@@ -328,15 +507,32 @@ Quality is the foundation—no matter the project, execution, or format. Today's
 					</div>
     		</div>
     	</div>
+    </div><!-- END ad-sticky -->
+    </div><!-- END ad-scroll -->
 
  
 
 
 
 
+    <div class="th-scroll">
+    <div class="th-sticky">
     	<div class="container-fluid px-0 portfolio-entry">
     		<div class="row no-gutters d-md-flex justify-content-start text-wrapper">
-					<div class="one-half img js-fullheight" style="background-image: url('images/tommy1.gif');"></div>
+					<div class="one-half img js-fullheight th-frame">
+						<div class="th-stage">
+							<img class="th-img th-top" src="images/TH1_2.jpg" alt="Tommy Hilfiger magazine spread, three men in a wood-paneled room">
+							<img class="th-img th-bottom" src="images/TH1_3.jpg" alt="Tommy Hilfiger magazine spread, group portrait outside a brick house">
+							<img class="th-img th-top" src="images/TH1_4.jpg" alt="Tommy Hilfiger magazine spread, five models in a drawing room">
+							<img class="th-img th-bottom" src="images/TH1_5.jpg" alt="Tommy Hilfiger magazine spread, group on a river raft">
+							<img class="th-img th-top" src="images/TH1_6.jpg" alt="Tommy Hilfiger magazine spread, campsite in a canyon">
+							<img class="th-img th-bottom" src="images/TH1_7.jpg" alt="Tommy Hilfiger magazine spread, five men jumping into a pool">
+							<img class="th-img th-top" src="images/TH1_8.jpg" alt="Tommy Hilfiger magazine spread, croquet on a lawn">
+							<img class="th-img th-bottom" src="images/TH1_9.jpg" alt="Tommy Hilfiger magazine spread, group by a pool">
+							<img class="th-img th-top" src="images/TH1_10.jpg" alt="Tommy Hilfiger magazine spread, group on a tennis court">
+							<img class="th-img th-bottom" src="images/TH1_11.jpg" alt="Tommy Hilfiger magazine spread, two women fishing in a river">
+						</div>
+					</div>
 					<div class="one-half half-text d-flex justify-content-end align-items-center ftco-animate">
 						<div class="text-2 align-items-start d-flex">
               <div class="desc text-lg-right pt-5 pr-4 pl-4 pt-lg-0 pr-lg-5 pr-xl-0 pl-xl-0">
@@ -353,6 +549,8 @@ Quality is the foundation—no matter the project, execution, or format. Today's
 					</div>
     		</div>
     	</div>
+    </div><!-- END th-sticky -->
+    </div><!-- END th-scroll -->
 
 
 
@@ -525,6 +723,232 @@ Quality is the foundation—no matter the project, execution, or format. Today's
       gif.onload = tighten;
       window.addEventListener('load', tighten);
       window.addEventListener('resize', tighten);
+    })();
+  </script>
+  <script>
+    // Caldrea clips: start them if the browser didn't autoplay on its own
+    (function () {
+      var clips = document.querySelectorAll('.cal-clip');
+      Array.prototype.forEach.call(clips, function (v) {
+        v.muted = true;
+        var start = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
+        if (v.readyState >= 2) start(); else v.addEventListener('canplay', start, { once: true });
+      });
+    })();
+  </script>
+  <script>
+    // Scroll motion
+    // 1. Top heading: "Design Direction &" drifts right, "Production" drifts left.
+    // 2. Every project: the image slides in from the side of the page it sits on
+    //    (Caldrea's two clips slide in one after the other),
+    //    and the copy slides in from the opposite side.
+    // 3. Adidas: the billboards sit one under the other, and each slides in
+    //    from the right as it scrolls into view.
+    // 4. Michael Kors, on screens 992px+: the section then holds in place while each
+    //    following image slides in from the right as you keep scrolling.
+    // 5. Tommy Hilfiger: magazine spreads slide in from the left one at a time,
+    //    alternating top and bottom (on screens 992px+ the section holds in place).
+    // Visitors who have "reduce motion" turned on see the page as before.
+    (function () {
+      var HEADING_TRAVEL = 0.5; // how far the heading words travel, as a share of the screen width
+      var MK_STEP = 0.8;        // scrolling per Michael Kors image, in screen heights
+      var COLOR_BY = 0.4;       // heading words reach full color by this point of the slide (0 to 1)
+      var DIRECTION_LAG = 0.15; // how much later "Direction &" starts sliding (0 to 1)
+      var CLIP_STAGGER = 0.3;   // how much later the second Caldrea clip starts sliding (0 to 1)
+
+      if (!window.matchMedia || !window.requestAnimationFrame) return;
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+      if (reduce.matches) return;
+
+      var root = document.documentElement;
+      root.classList.add('motion-on');
+      var wide = window.matchMedia('(min-width: 992px)');
+
+      var heading = document.querySelector('.ftco-portfolio .heading-section h2');
+
+      // Heading words: each slides (data-dir: 1 = right, -1 = left) and blends
+      // from #3A3A3A to its data-color. data-lag="1" starts a word's slide a little later.
+      function toRGB(c) {
+        if (c.charAt(0) === '#') {
+          var n = parseInt(c.slice(1), 16);
+          return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+        }
+        var m = c.match(/\d+(\.\d+)?/g) || [0, 0, 0];
+        return [+m[0], +m[1], +m[2]];
+      }
+      var ddWords = heading ? Array.prototype.slice.call(heading.querySelectorAll('.dd-move')).map(function (el) {
+        return {
+          el: el,
+          dir: +el.getAttribute('data-dir') || 1,
+          lag: +el.getAttribute('data-lag') || 0,
+          from: toRGB('#3A3A3A'),
+          to: toRGB(el.getAttribute('data-color'))
+        };
+      }) : [];
+
+      var mkScroll = document.querySelector('.mk-scroll');
+      var mkImg = mkScroll && mkScroll.querySelector('.mk-slideshow');
+      var mkSlides = mkImg ? Array.prototype.slice.call(mkImg.querySelectorAll('.mk-slide')) : [];
+      var mkLayers = mkImg ? Array.prototype.slice.call(mkImg.querySelectorAll('.mk-layer')) : [];
+
+      // Adidas billboards (they move one by one, so the column itself stays put)
+      var adScroll = document.querySelector('.ad-scroll');
+      var adImgs = adScroll ? Array.prototype.slice.call(adScroll.querySelectorAll('.ad-img')) : [];
+
+      // Tommy Hilfiger spreads
+      var TH_STEP = 0.5; // scrolling per Tommy Hilfiger spread, in screen heights
+      var thScroll = document.querySelector('.th-scroll');
+      var thFrame = thScroll && thScroll.querySelector('.th-frame');
+      var thImgs = thScroll ? Array.prototype.slice.call(thScroll.querySelectorAll('.th-img')) : [];
+      var thPinned = false;
+
+      // Every project section: its image comes in from the side of the page it
+      // sits on, and its copy comes in from the opposite side
+      var entries = Array.prototype.slice.call(document.querySelectorAll('.portfolio-entry')).map(function (entry) {
+        var row = entry.querySelector('.text-wrapper');
+        var textBox = entry.querySelector('.half-text');
+        return {
+          isMK: !!(mkScroll && mkScroll.contains(entry)),
+          clips: Array.prototype.slice.call(entry.querySelectorAll('.cal-clip')),
+          ownImgs: !!(adScroll && adScroll.contains(entry)) || !!entry.querySelector('.cal-clip') || !!entry.querySelector('.th-img'),
+          img: entry.querySelector('.one-half.img'),
+          textBox: textBox,
+          text: textBox && textBox.querySelector('.desc'),
+          imgFromRight: !(row && row.classList.contains('justify-content-start'))
+        };
+      }).filter(function (e) { return e.img; });
+
+      var pinned = false;
+
+      function clamp(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+      function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+      function moveX(el, value) { el.style.transform = 'translate3d(' + value + ',0,0)'; }
+
+      function update() {
+        ticking = false;
+        var vh = window.innerHeight;
+        var vw = root.clientWidth;
+        var y = window.pageYOffset || root.scrollTop;
+
+        // 1. Heading drifts apart as it scrolls off the top of the screen
+        if (ddWords.length) {
+          var bottom = heading.getBoundingClientRect().bottom + y;
+          var p0 = clamp(y / Math.max(bottom, 1));
+          ddWords.forEach(function (w) {
+            // A lagging word starts later but still finishes with the others
+            var start = w.lag * DIRECTION_LAG;
+            var p = clamp((p0 - start) / (1 - start));
+            moveX(w.el, (w.dir * p * HEADING_TRAVEL * vw) + 'px');
+            var pc = clamp(p / COLOR_BY);
+            w.el.style.color = 'rgb(' + w.from.map(function (v, k) {
+              return Math.round(v + (w.to[k] - v) * pc);
+            }).join(',') + ')';
+          });
+        }
+
+        // 2. Each project: image and copy slide in as the section scrolls up into view
+        var desktop = wide.matches;
+        entries.forEach(function (e) {
+          var imgTop = (e.isMK && pinned) ? mkScroll.getBoundingClientRect().top : e.img.getBoundingClientRect().top;
+          var pIn = easeOut(clamp((vh - imgTop) / (vh * 0.9)));
+          if (!e.ownImgs) moveX(e.img, ((e.imgFromRight ? 1 : -1) * (1 - pIn) * 100) + '%');
+
+          // Caldrea: the clips come in one after the other from off the right
+          // edge of the page and stop where they normally sit
+          e.clips.forEach(function (clip, i) {
+            var pRaw = clamp((vh - imgTop) / (vh * 0.9));
+            var pc = easeOut(clamp((pRaw - i * CLIP_STAGGER) / (1 - CLIP_STAGGER)));
+            var left = clip.parentNode.getBoundingClientRect().left + clip.offsetLeft;
+            moveX(clip, ((1 - pc) * (vw - left)) + 'px');
+          });
+
+          // On wide screens the copy sits over the image, so it moves with it;
+          // on small screens it sits below the image and follows its own position
+          if (e.text) {
+            var textTop = desktop ? imgTop : e.textBox.getBoundingClientRect().top;
+            var pText = easeOut(clamp((vh - textTop) / (vh * 0.9)));
+            moveX(e.text, ((e.imgFromRight ? -1 : 1) * (1 - pText) * vw) + 'px');
+          }
+        });
+
+        // 3. Adidas: each billboard slides in from the right as it comes into view
+        adImgs.forEach(function (img) {
+          var p = easeOut(clamp((vh - img.getBoundingClientRect().top) / (vh * 0.6)));
+          moveX(img, ((1 - p) * 100) + '%');
+        });
+
+        // 5. Tommy Hilfiger: spreads slide in from the left one at a time
+        if (thImgs.length) {
+          var thTop = thScroll.getBoundingClientRect().top;
+          var thFrameTop = thFrame.getBoundingClientRect().top;
+          thImgs.forEach(function (img, k) {
+            var p;
+            if (thPinned) {
+              if (k === 0) p = clamp((vh - thFrameTop) / (vh * 0.9));
+              else {
+                var thStep = TH_STEP * vh;
+                p = clamp((-thTop - (k - 1) * thStep) / (thStep * 0.85));
+              }
+            } else {
+              // Small screens: spread them over the frame's trip up the screen
+              p = clamp((vh * 0.9 - thFrameTop) / (vh * 0.75) * thImgs.length - k);
+            }
+            p = easeOut(p);
+            var stage = img.parentNode.getBoundingClientRect();
+            var dist = stage.left + img.offsetLeft + img.offsetWidth; // to fully off the left edge
+            moveX(img, (-(1 - p) * dist) + 'px');
+          });
+        }
+
+        // 4. Michael Kors, while held in place: each following image slides in from the right
+        if (pinned) {
+          var scrolled = -mkScroll.getBoundingClientRect().top;
+          var step = MK_STEP * vh;
+          mkSlides.forEach(function (slide, i) {
+            var p = easeOut(clamp((scrolled - i * step) / (step * 0.85)));
+            moveX(slide, ((1 - p) * 100) + '%');
+            // The frame is transparent, so the image underneath fades out as
+            // this one arrives (otherwise it would show at the sides)
+            var below = mkLayers[mkLayers.indexOf(slide) - 1];
+            if (below) below.style.opacity = String(1 - p);
+          });
+        }
+      }
+
+      var ticking = false;
+      function requestUpdate() {
+        if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+      }
+
+      function layout() {
+        pinned = !!(mkScroll && mkSlides.length && wide.matches);
+        root.classList.toggle('mk-pin', pinned);
+        if (mkScroll) {
+          mkScroll.style.height = pinned
+            ? Math.round(window.innerHeight * (1 + mkSlides.length * MK_STEP)) + 'px'
+            : '';
+        }
+        if (!pinned) {
+          mkSlides.forEach(function (s) { s.style.transform = ''; });
+          mkLayers.forEach(function (l) { l.style.opacity = ''; });
+        }
+
+        thPinned = !!(thImgs.length && wide.matches);
+        root.classList.toggle('th-pin', thPinned);
+        if (thScroll) {
+          thScroll.style.height = thPinned
+            ? Math.round(window.innerHeight * (1 + (thImgs.length - 1) * TH_STEP)) + 'px'
+            : '';
+        }
+        update();
+      }
+
+      window.addEventListener('scroll', requestUpdate, { passive: true });
+      window.addEventListener('resize', layout);
+      window.addEventListener('load', layout);
+      if (wide.addEventListener) wide.addEventListener('change', layout);
+      else if (wide.addListener) wide.addListener(layout);
+      layout();
     })();
   </script>
     
