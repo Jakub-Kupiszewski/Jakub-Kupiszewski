@@ -247,6 +247,32 @@
       }
       html.th-pin .th-scroll .portfolio-entry { margin-bottom: 0; }
 
+      /* Footer: its row sat 15px past the screen edge, causing sideways scrolling */
+      .ftco-footer > .row { margin-left: 0; margin-right: 0; }
+
+      /* ===== Phones and tablets (narrower than 992px) ===== */
+      @media (max-width: 991.98px) {
+        /* No side-to-side scrolling */
+        html, body { overflow-x: hidden; }
+        @supports (overflow-x: clip) {
+          html, body { overflow-x: clip; }
+        }
+
+        /* Project headlines 25% smaller */
+        .portfolio-entry .one-half.half-text h2 { font-size: 60px; }
+
+        /* Project description comes before the images */
+        .portfolio-entry .text-wrapper > .half-text {
+          -webkit-box-ordinal-group: 0;
+          -ms-flex-order: -1;
+          order: -1;
+          padding-bottom: 1.5rem;
+        }
+      }
+      @media (max-width: 767.98px) {
+        .portfolio-entry .one-half.half-text h2 { font-size: 12vw; }
+      }
+
       /* Project descriptions always show (they used to appear only on hover) */
       .portfolio-entry .one-half.half-text .text .desc .top,
       .portfolio-entry .one-half.half-text .text-2 .desc .top {
