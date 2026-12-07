@@ -751,6 +751,8 @@ Quality is the foundation—no matter the project, execution, or format. Today's
     // Visitors who have "reduce motion" turned on see the page as before.
     (function () {
       var HEADING_TRAVEL = 0.5; // how far the heading words travel, as a share of the screen width
+      var SLIDE_DELAY = 0.2;    // projects: how much scrolling (in screen heights) before things
+                                // start sliding in; the heading at the top is not delayed
       var MK_STEP = 0.8;        // scrolling per Michael Kors image, in screen heights
       var COLOR_BY = 0.4;       // heading words reach full color by this point of the slide (0 to 1)
       var DIRECTION_LAG = 0.15; // how much later "Direction &" starts sliding (0 to 1)
@@ -822,6 +824,13 @@ Quality is the foundation—no matter the project, execution, or format. Today's
 
       function clamp(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
       function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+      // Progress (0 to 1) of something sliding in as its top moves up the screen.
+      // It waits until the top is SLIDE_DELAY of a screen above the bottom edge,
+      // and is fully in once the top reaches the line `endAt` (share of the screen).
+      function entering(top, vh, endAt) {
+        var startAt = 1 - SLIDE_DELAY;
+        return clamp((vh * startAt - top) / (vh * Math.max(startAt - endAt, 0.05)));
+      }
       function moveX(el, value) { el.style.transform = 'translate3d(' + value + ',0,0)'; }
 
       function update() {
@@ -850,13 +859,13 @@ Quality is the foundation—no matter the project, execution, or format. Today's
         var desktop = wide.matches;
         entries.forEach(function (e) {
           var imgTop = (e.isMK && pinned) ? mkScroll.getBoundingClientRect().top : e.img.getBoundingClientRect().top;
-          var pIn = easeOut(clamp((vh - imgTop) / (vh * 0.9)));
+          var pIn = easeOut(entering(imgTop, vh, 0.1));
           if (!e.ownImgs) moveX(e.img, ((e.imgFromRight ? 1 : -1) * (1 - pIn) * 100) + '%');
 
           // Caldrea: the clips come in one after the other from off the right
           // edge of the page and stop where they normally sit
           e.clips.forEach(function (clip, i) {
-            var pRaw = clamp((vh - imgTop) / (vh * 0.9));
+            var pRaw = entering(imgTop, vh, 0.1);
             var pc = easeOut(clamp((pRaw - i * CLIP_STAGGER) / (1 - CLIP_STAGGER)));
             var left = clip.parentNode.getBoundingClientRect().left + clip.offsetLeft;
             moveX(clip, ((1 - pc) * (vw - left)) + 'px');
@@ -866,14 +875,14 @@ Quality is the foundation—no matter the project, execution, or format. Today's
           // on small screens it sits below the image and follows its own position
           if (e.text) {
             var textTop = desktop ? imgTop : e.textBox.getBoundingClientRect().top;
-            var pText = easeOut(clamp((vh - textTop) / (vh * 0.9)));
+            var pText = easeOut(entering(textTop, vh, 0.1));
             moveX(e.text, ((e.imgFromRight ? -1 : 1) * (1 - pText) * vw) + 'px');
           }
         });
 
         // 3. Adidas: each billboard slides in from the right as it comes into view
         adImgs.forEach(function (img) {
-          var p = easeOut(clamp((vh - img.getBoundingClientRect().top) / (vh * 0.6)));
+          var p = easeOut(entering(img.getBoundingClientRect().top, vh, 0.4));
           moveX(img, ((1 - p) * 100) + '%');
         });
 
@@ -884,14 +893,14 @@ Quality is the foundation—no matter the project, execution, or format. Today's
           thImgs.forEach(function (img, k) {
             var p;
             if (thPinned) {
-              if (k === 0) p = clamp((vh - thFrameTop) / (vh * 0.9));
+              if (k === 0) p = entering(thFrameTop, vh, 0.1);
               else {
                 var thStep = TH_STEP * vh;
-                p = clamp((-thTop - (k - 1) * thStep) / (thStep * 0.85));
+                p = clamp((-thTop - SLIDE_DELAY * vh - (k - 1) * thStep) / (thStep * 0.85));
               }
             } else {
               // Small screens: spread them over the frame's trip up the screen
-              p = clamp((vh * 0.9 - thFrameTop) / (vh * 0.75) * thImgs.length - k);
+              p = clamp((vh * (0.9 - SLIDE_DELAY) - thFrameTop) / (vh * 0.65) * thImgs.length - k);
             }
             p = easeOut(p);
             var stage = img.parentNode.getBoundingClientRect();
@@ -902,7 +911,7 @@ Quality is the foundation—no matter the project, execution, or format. Today's
 
         // 4. Michael Kors, while held in place: each following image slides in from the right
         if (pinned) {
-          var scrolled = -mkScroll.getBoundingClientRect().top;
+          var scrolled = -mkScroll.getBoundingClientRect().top - SLIDE_DELAY * vh;
           var step = MK_STEP * vh;
           mkSlides.forEach(function (slide, i) {
             var p = easeOut(clamp((scrolled - i * step) / (step * 0.85)));
@@ -925,7 +934,7 @@ Quality is the foundation—no matter the project, execution, or format. Today's
         root.classList.toggle('mk-pin', pinned);
         if (mkScroll) {
           mkScroll.style.height = pinned
-            ? Math.round(window.innerHeight * (1 + mkSlides.length * MK_STEP)) + 'px'
+            ? Math.round(window.innerHeight * (1 + SLIDE_DELAY + mkSlides.length * MK_STEP)) + 'px'
             : '';
         }
         if (!pinned) {
@@ -937,7 +946,7 @@ Quality is the foundation—no matter the project, execution, or format. Today's
         root.classList.toggle('th-pin', thPinned);
         if (thScroll) {
           thScroll.style.height = thPinned
-            ? Math.round(window.innerHeight * (1 + (thImgs.length - 1) * TH_STEP)) + 'px'
+            ? Math.round(window.innerHeight * (1 + SLIDE_DELAY + (thImgs.length - 1) * TH_STEP)) + 'px'
             : '';
         }
         update();
