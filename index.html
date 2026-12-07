@@ -366,7 +366,7 @@
     				
     				<p>My design approach is grounded in three pillars: <br>
 						
-						<h2>QUALITY<br>EFFICIENCY<br>INNOVATION</h2>
+						<h2 class="pillars">QUALITY<br>EFFICIENCY<br>INNOVATION</h2>
 					
 Quality is the foundation—no matter the project, execution, or format. Today's industry demands processes that are both efficient and effective, and I believe in elevating those processes through innovation—in both tools and mindset.<br><br> Working vendor-side, keeping pace with agency life, and spending years within an in-house creative team have each added depth to my experience. From mastering the craft of print production to adapting the speed and strategy of agency work in the age of AI, and navigating the dynamics of corporate organizations, I've developed a well-rounded perspective. It allows me to connect the dots at scale-whether leading a focused sprint or collaborating across complex structures.
 <br><br>Beyond design, I've had the privilege of mentoring and inspiring emerging creative talent. By fostering learning opportunities and giving designers visibility into the broader business, I've helped them grow stronger, more thoughtful, and more confident in their craft.</p>
@@ -793,6 +793,39 @@ Quality is the foundation—no matter the project, execution, or format. Today's
       gif.onload = tighten;
       window.addEventListener('load', tighten);
       window.addEventListener('resize', tighten);
+    })();
+  </script>
+  <script>
+    // Phones: size "QUALITY / EFFICIENCY / INNOVATION" so its widest word ends
+    // exactly 5px from the right edge of the screen
+    (function () {
+      var h = document.querySelector('.ftco-intro h2.pillars');
+      if (!h) return;
+      var phone = window.matchMedia('(max-width: 767.98px)');
+      var GAP = 5;
+      // Wrap the words so their real width can be measured
+      var inner = document.createElement('span');
+      inner.style.display = 'inline-block';
+      inner.style.whiteSpace = 'nowrap';
+      inner.style.background = 'none'; // the stylesheet highlights spans in this heading
+      while (h.firstChild) inner.appendChild(h.firstChild);
+      h.appendChild(inner);
+      function fit() {
+        h.style.fontSize = '';
+        if (!phone.matches) return;
+        for (var i = 0; i < 3; i++) { // repeat to settle any rounding
+          var fs = parseFloat(getComputedStyle(h).fontSize);
+          var avail = document.documentElement.clientWidth - GAP - inner.getBoundingClientRect().left;
+          var width = inner.getBoundingClientRect().width;
+          if (!width) return;
+          h.style.fontSize = (fs * avail / width).toFixed(2) + 'px';
+        }
+      }
+      fit();
+      window.addEventListener('resize', fit);
+      window.addEventListener('load', fit);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      if (phone.addEventListener) phone.addEventListener('change', fit);
     })();
   </script>
   <script>
