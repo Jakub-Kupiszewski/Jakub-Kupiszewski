@@ -299,8 +299,12 @@
           padding-right: 1.5rem !important;
         }
 
-        /* Studio Create: 20px extra space below the GIF */
-        .portfolio-entry #studio-create-img { margin-bottom: 20px; }
+        /* Studio Create: frame matches the video, with 20px extra space below it */
+        .portfolio-entry #studio-create-img {
+          height: auto !important;
+          aspect-ratio: 1920 / 1000;
+          margin-bottom: 20px;
+        }
 
         /* Hulu: GIF 30% larger (only its empty gray margins get trimmed) */
         .portfolio-entry .fit-phone.hulu-frame { background-size: 130% auto !important; }
@@ -315,6 +319,21 @@
         /* Tommy Hilfiger: spreads 50% larger */
         .th-stage { aspect-ratio: 1636 / 2013; }
         .th-img { width: 91.5%; left: 4.25%; }
+      }
+
+      /* Studio Create: looping screen recording, shown whole inside its frame */
+      .portfolio-entry .sc-frame {
+        position: relative;
+        background: none;
+        overflow: hidden;
+      }
+      .sc-video {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
       }
 
       /* Project descriptions always show (they used to appear only on hover) */
@@ -412,7 +431,9 @@ Quality is the foundation—no matter the project, execution, or format. Today's
 
  	<div class="container-fluid px-0 portfolio-entry">
     		<div class="row no-gutters d-md-flex justify-content-start text-wrapper">
-					<div id="studio-create-img" class="one-half img js-fullheight fit-phone no-slide-phone" style="background-image: url('images/StudioCreate2.gif'); background-size: contain; background-repeat: no-repeat; background-position: center;"></div>
+					<div id="studio-create-img" class="one-half img js-fullheight no-slide-phone sc-frame">
+						<video class="sc-video" src="images/Studio_Create_1080.mp4" poster="images/Studio_Create_poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Studio Create Figma plugin in use"></video>
+					</div>
 					<div class="one-half half-text d-flex justify-content-end align-items-center ftco-animate">
 						<div class="text-2 align-items-start d-flex">
               <div class="desc text-lg-right pt-5 pr-4 pl-4 pt-lg-0 pr-lg-5 pr-xl-0 pl-xl-0">
@@ -774,23 +795,22 @@ Quality is the foundation—no matter the project, execution, or format. Today's
   <script src="js/google-map.js"></script>
   <script src="js/main.js"></script>
   <script>
-    // Studio Create: cut the empty space above and below the GIF in half
+    // Studio Create: cut the empty space above and below the video in half
+    // (on phones the frame simply matches the video; see the styles above)
     (function () {
       var box = document.getElementById('studio-create-img');
       if (!box) return;
-      var gif = new Image();
-      gif.src = 'images/StudioCreate2.gif';
+      var RATIO = 1000 / 1920; // the video's height / width
 
       function tighten() {
-        if (!gif.naturalWidth) return;
         box.style.height = window.innerHeight + 'px'; // start from full height, as before
         var w = box.offsetWidth, h = box.offsetHeight;
-        var shownHeight = Math.min(h, w * gif.naturalHeight / gif.naturalWidth);
+        var shownHeight = Math.min(h, w * RATIO);
         var gap = h - shownHeight;                     // total empty space above + below
         if (gap > 0) box.style.height = Math.round(h - gap / 2) + 'px';
       }
 
-      gif.onload = tighten;
+      tighten();
       window.addEventListener('load', tighten);
       window.addEventListener('resize', tighten);
     })();
@@ -856,9 +876,9 @@ Quality is the foundation—no matter the project, execution, or format. Today's
     })();
   </script>
   <script>
-    // Caldrea clips: start them if the browser didn't autoplay on its own
+    // Looping videos (Caldrea, Studio Create): start them if the browser didn't autoplay on its own
     (function () {
-      var clips = document.querySelectorAll('.cal-clip');
+      var clips = document.querySelectorAll('.cal-clip, .sc-video');
       Array.prototype.forEach.call(clips, function (v) {
         v.muted = true;
         var start = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
